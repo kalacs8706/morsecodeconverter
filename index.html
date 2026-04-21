@@ -49,8 +49,10 @@
         }
         .btn-convert { background-color: #007bff; color: white; }
         .btn-save { background-color: #28a745; color: white; }
+        .btn-save-morse { background-color: #6f42c1; color: white; } /* Violett für .morse */
         button:hover { opacity: 0.85; }
         input[type="file"] { margin-bottom: 15px; }
+        .hint { font-size: 0.85em; color: #6c757d; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -59,22 +61,24 @@
     <h1>📟 Morse-Code Studio</h1>
 
     <div class="section">
-        <label>1. Normaler Text (Upload .txt oder tippen):</label>
+        <label>1. Normaler Text (Klartext):</label>
+        <p class="hint">Hier .txt Dateien laden oder Text tippen.</p>
         <input type="file" id="uploadText" accept=".txt">
         <textarea id="plainText" placeholder="Hallo Welt..."></textarea>
         <div class="button-group">
             <button class="btn-convert" onclick="textToMorse()">⬇️ In Morse umwandeln</button>
+            <button class="btn-save" onclick="saveFile('plainText', 'nachricht.txt')">💾 Als .txt speichern</button>
         </div>
     </div>
 
     <div class="section">
-        <label>2. Morse-Code (Upload .morse oder tippen):</label>
-        <input type="file" id="uploadMorse" accept=".morse,.txt">
+        <label>2. Morse-Code:</label>
+        <p class="hint">Nur .morse Dateien erlaubt.</p>
+        <input type="file" id="uploadMorse" accept=".morse">
         <textarea id="morseCode" class="morse-font" placeholder=".... .- .-.. .-.. ---"></textarea>
         <div class="button-group">
             <button class="btn-convert" onclick="morseToText()">⬆️ In Text umwandeln</button>
-            <button class="btn-save" onclick="saveFile('morseCode', 'nachricht.morse')">💾 Als .morse speichern</button>
-            <button class="btn-save" onclick="saveFile('plainText', 'nachricht.txt')">💾 Als .txt speichern</button>
+            <button class="btn-save-morse" onclick="saveFile('morseCode', 'nachricht.morse')">💾 Nur als .morse speichern</button>
         </div>
     </div>
 </div>
@@ -88,22 +92,21 @@
         'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---', 
         '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...', 
         '8': '---..', '9': '----.', 'Ä': '.-.-', 'Ö': '---.', 'Ü': '..--', 
-        'ß': '...--..', '.': '.-.-.-', ',': '--..--', '?': '..--..', '!': '-.-.--', 
+        'ẞ': '...--..', '.': '.-.-.-', ',': '--..--', '?': '..--..', '!': '-.-.--', 
         ' ': '/'
     };
 
-    // Umgekehrtes Alphabet für Morse -> Text
     const reverseAlphabet = {};
     for (let key in alphabet) {
         reverseAlphabet[alphabet[key]] = key;
     }
 
-    // Datei-Upload für normalen Text
+    // Datei-Upload für normalen Text (.txt)
     document.getElementById('uploadText').addEventListener('change', function(e) {
         readFile(e, 'plainText');
     });
 
-    // Datei-Upload für Morse-Datei
+    // Datei-Upload für Morse-Datei (nur .morse)
     document.getElementById('uploadMorse').addEventListener('change', function(e) {
         readFile(e, 'morseCode');
     });
@@ -131,8 +134,6 @@
 
     function morseToText() {
         const input = document.getElementById('morseCode').value.trim();
-        // Ersetzt Zeilenumbrüche durch Leerzeichen für die Verarbeitung, 
-        // splittet dann bei jedem Leerzeichen (Buchstabentrennung)
         const codes = input.split(/\s+/);
         let result = "";
         
@@ -149,7 +150,7 @@
     function saveFile(sourceId, fileName) {
         const content = document.getElementById(sourceId).value;
         if (!content) {
-            alert("Nichts zum Speichern vorhanden!");
+            alert("Kein Inhalt zum Speichern da!");
             return;
         }
         const blob = new Blob([content], { type: 'text/plain' });
